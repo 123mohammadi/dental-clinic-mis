@@ -140,10 +140,10 @@
                                 </label>
                                 <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 hover:border-blue-400 transition-colors">
                                     <div class="flex-shrink-0">
-                                        <img src="{{ $clinicLogo }}" alt="Current Logo" class="w-16 h-16 rounded-lg object-cover border-2 border-white shadow-sm">
+                                        <img src="{{ $clinicLogo }}?v={{ time() }}" alt="Current Logo" class="w-16 h-16 rounded-lg object-cover border-2 border-white shadow-sm">
                                     </div>
                                     <div class="flex-1">
-                                        <input type="file" id="clinic_logo" name="clinic_logo" accept=".jpg,.jpeg,.png,.gif"
+                                        <input type="file" id="clinic_logo" name="clinic_logo" accept=".jpg,.jpeg,.png,.gif" onchange="this.form.submit()"
                                                class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-colors">
                                         <p class="mt-1 text-xs text-gray-500">JPG, PNG, GIF. حداکثر اندازه: 2MB</p>
                                     </div>
@@ -156,6 +156,14 @@
                                         {{ $message }}
                                     </p>
                                 @enderror
+                                @if(isset($logoWarning) && $logoWarning)
+                                    <div class="mt-2 p-3 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded-lg flex items-center">
+                                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                        </svg>
+                                        {{ $logoWarning }}
+                                    </div>
+                                @endif
                             </div>
 
                             <div class="space-y-2">

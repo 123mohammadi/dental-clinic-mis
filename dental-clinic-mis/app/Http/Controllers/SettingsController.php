@@ -20,19 +20,30 @@ class SettingsController extends Controller
         $clinicName = Setting::get('clinic_name', 'محمدالله محمدی د غاښونو کلینک');
         $clinicLogo = Setting::get('clinic_logo', '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1');
 
-        // Ensure logo path is valid
-        if ($clinicLogo && !str_starts_with($clinicLogo, '/')) {
-            // If it's just a filename, assume it's in build/assets
-            $clinicLogo = '/build/assets/' . $clinicLogo;
-        }
-
-        // Check if logo file exists, otherwise use default
-        if ($clinicLogo !== '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1') {
-            $fullPath = public_path(str_replace('/build/assets/', 'build/assets/', $clinicLogo));
+        // Check if logo file exists based on path type
+        $logoWarning = null;
+        if (str_starts_with($clinicLogo, '/build/assets/logos/')) {
+            // Uploaded logo in public build assets logos
+            $relativePath = str_replace('/build/assets/logos/', 'build/assets/logos/', $clinicLogo);
+            $fullPath = public_path($relativePath);
             if (!file_exists($fullPath)) {
+                $logoWarning = 'لوګو فایل نه موندل شو. لطفاً یو نوی لوګو اپلوډ کړئ.';
                 $clinicLogo = '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1';
             }
+        } elseif (str_starts_with($clinicLogo, '/build/assets/')) {
+            // Default or build assets logo
+            $relativePath = str_replace('/build/assets/', 'build/assets/', $clinicLogo);
+            $fullPath = public_path($relativePath);
+            if (!file_exists($fullPath)) {
+                $logoWarning = 'لوګو فایل نه موندل شو. لطفاً یو نوی لوګو اپلوډ کړئ.';
+                $clinicLogo = '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1';
+            }
+        } else {
+            // Invalid path, use default
+            $logoWarning = 'لوګو فایل نه موندل شو. لطفاً یو نوی لوګو اپلوډ کړئ.';
+            $clinicLogo = '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1';
         }
+
         $theme = Setting::get('theme', 'light');
 
         // Clinic Information
@@ -130,7 +141,7 @@ class SettingsController extends Controller
         $leaveRequiresApproval = Setting::get('leave_requires_approval', true);
 
         return view('settings.index', compact(
-            'clinicName', 'clinicLogo', 'theme',
+            'clinicName', 'clinicLogo', 'logoWarning', 'theme',
             'clinicPhone', 'clinicEmail', 'clinicAddress', 'clinicWebsite',
             'workingHours', 'defaultAppointmentDuration', 'appointmentBufferTime', 'maxAdvanceBookingDays',
             'emergencyPhone', 'emergencyContact',
@@ -151,13 +162,15 @@ class SettingsController extends Controller
 
     public function update(Request $request)
     {
-        $rules = ['theme' => 'required|in:light,dark,color'];
+        $rules = [
+            'theme' => 'required|in:light,dark,color',
+            'clinic_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+        ];
 
         // Admin-only settings
         if (Auth::check() && Auth::user()->role === 'admin') {
             $rules = array_merge($rules, [
                 'clinic_name' => 'required|string|max:255',
-                'clinic_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
                 'clinic_phone' => 'nullable|string|max:20',
                 'clinic_email' => 'nullable|email|max:255',
                 'clinic_address' => 'nullable|string|max:500',
@@ -329,15 +342,45 @@ class SettingsController extends Controller
 
             // Handle logo upload
             if ($request->hasFile('clinic_logo')) {
-                // Delete old logo if exists
-                $oldLogo = Setting::get('clinic_logo');
-                if ($oldLogo && Storage::disk('public')->exists(str_replace('/storage/', '', $oldLogo))) {
-                    Storage::disk('public')->delete(str_replace('/storage/', '', $oldLogo));
+                if (!$request->file('clinic_logo')->isValid()) {
+                    return back()->withErrors(['clinic_logo' => 'د لوګو فایل ناسم دی. لطفاً یو معتبر فایل انتخاب کړئ.']);
                 }
 
-                // Store new logo
-                $logoPath = $request->file('clinic_logo')->store('logos', 'public');
-                Setting::set('clinic_logo', '/storage/' . $logoPath, 'file');
+                try {
+                    // Delete old logo if exists
+                    $oldLogo = Setting::get('clinic_logo');
+                    if ($oldLogo) {
+                        if (str_starts_with($oldLogo, '/storage/')) {
+                            $storagePath = str_replace('/storage/', '', $oldLogo);
+                            if (Storage::disk('public')->exists($storagePath)) {
+                                Storage::disk('public')->delete($storagePath);
+                            }
+                        } elseif (str_starts_with($oldLogo, '/build/assets/')) {
+                            $publicPath = public_path(str_replace('/build/assets/', 'build/assets/', $oldLogo));
+                            if (file_exists($publicPath)) {
+                                unlink($publicPath);
+                            }
+                        }
+                    }
+
+                    // Store new logo in public/build/assets/logos/
+                    $directory = public_path('build/assets/logos');
+                    if (!file_exists($directory)) {
+                        mkdir($directory, 0755, true);
+                    }
+                    $originalName = $request->file('clinic_logo')->getClientOriginalName();
+                    $sanitizedName = preg_replace('/[^A-Za-z0-9\-_.]/', '', $originalName);
+                    $filename = time() . '_' . $sanitizedName;
+                    $request->file('clinic_logo')->move($directory, $filename);
+                    $fullPath = $directory . '/' . $filename;
+                    if (file_exists($fullPath)) {
+                        Setting::set('clinic_logo', '/build/assets/logos/' . $filename);
+                    } else {
+                        return back()->withErrors(['clinic_logo' => 'لوګو اپلوډ نه شو. لطفاً بیا هڅه وکړئ.']);
+                    }
+                } catch (\Exception $e) {
+                    return back()->withErrors(['clinic_logo' => 'لوګو اپلوډ کې ستونزه رامنځته شوه: ' . $e->getMessage()]);
+                }
             }
         }
 

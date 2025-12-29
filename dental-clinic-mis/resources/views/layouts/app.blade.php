@@ -169,17 +169,24 @@
                         @php
                             try {
                                 $clinicLogo = \App\Models\Setting::get('clinic_logo', '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1');
-                                // Ensure logo path is valid
-                                if ($clinicLogo && !str_starts_with($clinicLogo, '/')) {
-                                    // If it's just a filename, assume it's in build/assets
-                                    $clinicLogo = '/build/assets/' . $clinicLogo;
-                                }
-                                // Check if logo file exists, otherwise use default
-                                if ($clinicLogo !== '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1') {
-                                    $fullPath = public_path(str_replace('/build/assets/', 'build/assets/', $clinicLogo));
+                                // Check if logo file exists based on path type
+                                if (str_starts_with($clinicLogo, '/storage/')) {
+                                    // Uploaded logo in storage
+                                    $relativePath = str_replace('/storage/', 'storage/', $clinicLogo);
+                                    $fullPath = public_path($relativePath);
                                     if (!file_exists($fullPath)) {
                                         $clinicLogo = '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1';
                                     }
+                                } elseif (str_starts_with($clinicLogo, '/build/assets/')) {
+                                    // Default or build assets logo
+                                    $relativePath = str_replace('/build/assets/', 'build/assets/', $clinicLogo);
+                                    $fullPath = public_path($relativePath);
+                                    if (!file_exists($fullPath)) {
+                                        $clinicLogo = '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1';
+                                    }
+                                } else {
+                                    // Invalid path, use default
+                                    $clinicLogo = '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1';
                                 }
                                 $clinicName = \App\Models\Setting::get('clinic_name', 'محمدالله محمدی د غاښونو کلینک');
                             } catch (\Exception $e) {

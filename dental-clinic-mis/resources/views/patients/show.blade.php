@@ -16,9 +16,9 @@
                     @if ($patient->profile_photo)
                         <img src="{{ asset('storage/' . $patient->profile_photo) }}"
                              alt="Profile"
-                             class="w-56 h-56 rounded-full mx-auto mb-4 object-cover border-4 border-clinic-200">
+                             class="w-64 h-64 rounded-full mx-auto mb-4 object-cover border-4 border-clinic-200">
                     @else
-                        <div class="w-56 h-56 rounded-full mx-auto mb-4 bg-gray-200 border-4 border-clinic-200 flex items-center justify-center">
+                        <div class="w-64 h-64 rounded-full mx-auto mb-4 bg-gray-200 border-4 border-clinic-200 flex items-center justify-center">
                             <span class="text-4xl text-gray-500">{{ strtoupper(substr($patient->name, 0, 2)) }}</span>
                         </div>
                     @endif

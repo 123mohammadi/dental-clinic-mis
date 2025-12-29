@@ -4,23 +4,30 @@
             @php
                 try {
                     $clinicLogo = \App\Models\Setting::get('clinic_logo', '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1');
-                    // Ensure logo path is valid
-                    if ($clinicLogo && !str_starts_with($clinicLogo, '/')) {
-                        // If it's just a filename, assume it's in build/assets
-                        $clinicLogo = '/build/assets/' . $clinicLogo;
-                    }
-                    // Check if logo file exists, otherwise use default
-                    if ($clinicLogo !== '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1') {
-                        $fullPath = public_path(str_replace('/build/assets/', 'build/assets/', $clinicLogo));
+                    // Check if logo file exists based on path type
+                    if (str_starts_with($clinicLogo, '/storage/')) {
+                        // Uploaded logo in storage
+                        $relativePath = str_replace('/storage/', 'storage/', $clinicLogo);
+                        $fullPath = public_path($relativePath);
                         if (!file_exists($fullPath)) {
                             $clinicLogo = '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1';
                         }
+                    } elseif (str_starts_with($clinicLogo, '/build/assets/')) {
+                        // Default or build assets logo
+                        $relativePath = str_replace('/build/assets/', 'build/assets/', $clinicLogo);
+                        $fullPath = public_path($relativePath);
+                        if (!file_exists($fullPath)) {
+                            $clinicLogo = '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1';
+                        }
+                    } else {
+                        // Invalid path, use default
+                        $clinicLogo = '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1';
                     }
                 } catch (\Exception $e) {
                     $clinicLogo = '/build/assets/dental-clinic-cartoon-11549891860vtjupuomwv.png?v=1';
                 }
             @endphp
-            <img id="clinic-logo" src="{{ $clinicLogo }}" alt="Logo" class="w-8 h-8 mr-3 rounded cursor-pointer" ondblclick="editClinicLogo()">
+            <img id="clinic-logo" src="{{ $clinicLogo }}?v={{ time() }}" alt="Logo" class="w-8 h-8 mr-3 rounded cursor-pointer" ondblclick="editClinicLogo()">
             <h1 id="clinic-name" class="text-2xl font-bold text-gray-900 cursor-pointer" ondblclick="editClinicName()">محمدالله محمدی د غاښونو کلینک</h1>
         </div>
         <div class="flex items-center space-x-4 space-x-reverse">

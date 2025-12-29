@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdatePatientRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true; // هر څوک چې role لري کولی شي
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     */
+    public function rules(): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'date_of_birth' => 'nullable|date|before:today',
+            'email' => ['required', 'email', Rule::unique('patients')->ignore($this->patient->id)],
+            'phone' => ['required', 'string', 'max:20', Rule::unique('patients')->ignore($this->patient->id)],
+            'emergency_phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:500',
+            'gender' => 'nullable|in:male,female,other',
+            'blood_type' => 'nullable|in:A+,A-,B+,B-,O+,O-,AB+,AB-',
+            'dental_history' => 'nullable|string|max:2000',
+            'allergies' => 'nullable|string|max:1000',
+            'chronic_diseases' => 'nullable|string|max:1000',
+            'emergency_contact' => 'nullable|string|max:255',
+            'whatsapp_number' => 'nullable|string|max:20|regex:/^[0-9+\-\s()]+$/',
+            'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'status' => 'nullable|in:active,inactive',
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'نوم ضروری دی.',
+            'email.required' => 'ایمیل ضروری دی.',
+            'email.email' => 'ایمیل باید معتبر فارمت ولري.',
+            'email.unique' => 'دا ایمیل مخکې ثبت شوی دی.',
+            'phone.required' => 'د تماس شمېره ضروری ده.',
+            'phone.unique' => 'دا تماس شمېره مخکې ثبت شوې ده.',
+            'date_of_birth.before' => 'د زېږون نېټه باید د نن څخه مخکې وي.',
+            'profile_photo.image' => 'پروفایل عکس باید عکس وي.',
+            'profile_photo.mimes' => 'پروفایل عکس باید jpeg، png یا jpg فارمت ولري.',
+            'profile_photo.max' => 'پروفایل عکس باید له ۲MB څخه کم وي.',
+        ];
+    }
+}

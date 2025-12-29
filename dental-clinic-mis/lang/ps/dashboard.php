@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'dashboard' => 'ډیشبورډ',
+    'welcome' => 'ښه راغلاست، :name! 🦷',
+    'system_ready' => 'ستاسو د ډنټل کلینیک مدیریت سیستم چمتو دی',
+    'total_patients' => 'ټول مریضان',
+    'registered_so_far' => 'تر اوسه راجستر شوي',
+    'today_appointments' => 'نن اپواینټمنټونه',
+    'scheduled_today' => 'نن ورځ ټاکل شوي',
+    'pending_bills' => 'پاتې بلونه',
+    'not_paid_yet' => 'تر اوسه نه دي ورکړل شوي',
+    'today_revenue' => 'نن عاید',
+    'received_today' => 'نن ورځ ترلاسه شوی',
+    'your_today_appointments' => 'ستاسو نن اپواینټمنټونه',
+    'patients_with_you_today' => 'نن ورځ ستاسو سره مریضان دي',
+    'your_total_patients' => 'ستاسو ټول مریضان',
+    'treated_so_far' => 'تر اوسه تاسو معالجه کړي',
+    'get_started_quickly' => 'ژر پیل کړئ!',
+    'add_patients_appointments' => 'نن ورځ نوي مریضان اضافه کړئ، اپواینټمنټونه وټاکئ او عاید تعقیب کړئ.',
+    'view_patients' => 'مریضان وګورئ 👥',
+    'appointments' => 'اپواینټمنټونه 📅',
+    'billing_payments' => 'بلینګ او پیسې 💳',
+    'footer_text' => 'د ډنټل کلینیک MIS - ستاسو کلینیک په ښه توګه اداره کیږي ✨',
+];

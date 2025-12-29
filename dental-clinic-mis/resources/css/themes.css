@@ -1,0 +1,95 @@
+/* Theme Variables */
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f9fafb;
+  --bg-sidebar: #3730a3;
+  --bg-card: #ffffff;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-sidebar: #ffffff;
+  --border-color: #e5e7eb;
+  --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --sidebar-hover: #4f46e5;
+  --button-primary: #2563eb;
+  --button-primary-hover: #1d4ed8;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+  --bg-primary: #1f2937;
+  --bg-secondary: #111827;
+  --bg-sidebar: #1f2937;
+  --bg-card: #374151;
+  --text-primary: #f9fafb;
+  --text-secondary: #d1d5db;
+  --text-sidebar: #ffffff;
+  --border-color: #4b5563;
+  --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+  --sidebar-hover: #4b5563;
+  --button-primary: #3b82f6;
+  --button-primary-hover: #2563eb;
+}
+
+/* Color Theme */
+[data-theme="color"] {
+  --bg-primary: #fef7ed;
+  --bg-secondary: #fff7ed;
+  --bg-sidebar: #7c3aed;
+  --bg-card: #ffffff;
+  --text-primary: #9a3412;
+  --text-secondary: #c2410c;
+  --text-sidebar: #ffffff;
+  --border-color: #fed7aa;
+  --shadow: 0 1px 3px 0 rgba(251, 146, 60, 0.1), 0 1px 2px 0 rgba(251, 146, 60, 0.06);
+  --sidebar-hover: #a855f7;
+  --button-primary: #ea580c;
+  --button-primary-hover: #dc2626;
+}
+
+/* Apply Theme Variables */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.sidebar {
+  background-color: var(--bg-sidebar);
+  color: var(--text-sidebar);
+}
+
+.card, .bg-white {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+
+.text-gray-900 {
+  color: var(--text-primary) !important;
+}
+
+.text-gray-600, .text-gray-500 {
+  color: var(--text-secondary) !important;
+}
+
+.border-gray-200 {
+  border-color: var(--border-color) !important;
+}
+
+.shadow-lg, .shadow-md, .shadow {
+  box-shadow: var(--shadow) !important;
+}
+
+.hover\:bg-indigo-700:hover {
+  background-color: var(--sidebar-hover) !important;
+}
+
+.bg-indigo-900 {
+  background-color: var(--sidebar-hover) !important;
+}
+
+.btn-primary {
+  background-color: var(--button-primary);
+}
+
+.btn-primary:hover {
+  background-color: var(--button-primary-hover);
+}

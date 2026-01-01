@@ -79,13 +79,22 @@ class TreatmentController extends Controller
             'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
             'follow_up_date' => 'nullable|date|after:today',
             'cost' => 'nullable|numeric|min:0',
-            'status' => 'required|in:pending,completed,follow_up',
+            'status' => 'required|in:started,ongoing,completed',
         ]);
 
         $data = $request->all();
         $data['patient_id'] = $patient;
         $data['doctor_id'] = auth()->id();
         $data['treatment_date'] = Carbon::today();
+
+        // Map status values to match database enum
+        if (isset($data['status'])) {
+            if ($data['status'] === 'pending') {
+                $data['status'] = 'started';
+            } elseif ($data['status'] === 'follow_up') {
+                $data['status'] = 'completed';
+            }
+        }
 
         // Handle file uploads securely
         if ($request->hasFile('images')) {
@@ -117,22 +126,49 @@ class TreatmentController extends Controller
             ->with('success', 'ټریټمنټ په بریالیتوب سره اضافه شو!');
     }
 
-    public function show(Treatment $treatment)
+    public function show($treatmentId)
     {
+        $treatment = Treatment::find($treatmentId);
+        if (!$treatment) {
+            abort(404, 'Treatment not found.');
+        }
+
+        $patient = Patient::find($treatment->patient_id);
+        if (!$patient) {
+            abort(404, 'Patient not found for this treatment.');
+        }
+
+        $treatment->patient = $patient;
+
         return view('treatments.show', compact('treatment'));
     }
 
-    public function edit(Treatment $treatment)
+    public function edit($treatmentId)
     {
-        $patient = $treatment->patient;
+        $treatment = Treatment::find($treatmentId);
+        if (!$treatment) {
+            abort(404, 'Treatment not found.');
+        }
+
+        $patient = Patient::find($treatment->patient_id);
+        if (!$patient) {
+            abort(404, 'Patient not found for this treatment.');
+        }
+
+        $treatment->patient = $patient;
         $treatmentTypes = TreatmentType::all();
         $appointments = Appointment::where('patient_id', $patient->id)->get();
 
         return view('treatments.edit', compact('treatment', 'patient', 'treatmentTypes', 'appointments'));
     }
 
-    public function update(Request $request, Treatment $treatment)
+    public function update(Request $request, $treatmentId)
     {
+        $treatment = Treatment::find($treatmentId);
+        if (!$treatment) {
+            abort(404, 'Treatment not found.');
+        }
+
         // Role check
         if (auth()->user()->role !== 'admin' && auth()->user()->role !== 'doctor') {
             abort(403);
@@ -146,7 +182,7 @@ class TreatmentController extends Controller
             'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
             'follow_up_date' => 'nullable|date|after:today',
             'cost' => 'nullable|numeric|min:0',
-            'status' => 'required|in:pending,completed,follow_up',
+            'status' => 'required|in:started,ongoing,completed',
         ]);
 
         $oldValues = $treatment->toJson();
@@ -188,8 +224,13 @@ class TreatmentController extends Controller
             ->with('success', 'ټریټمنټ تازه شو!');
     }
 
-    public function destroy(Treatment $treatment)
+    public function destroy($treatmentId)
     {
+        $treatment = Treatment::find($treatmentId);
+        if (!$treatment) {
+            abort(404, 'Treatment not found.');
+        }
+
         // Role check
         if (auth()->user()->role !== 'admin' && auth()->user()->role !== 'doctor') {
             abort(403);

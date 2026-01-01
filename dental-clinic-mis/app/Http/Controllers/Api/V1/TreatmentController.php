@@ -40,13 +40,23 @@ class TreatmentController extends Controller
         return new TreatmentResource($treatment);
     }
 
-    public function show(Treatment $treatment)
+    public function show($treatmentId)
     {
+        $treatment = Treatment::find($treatmentId);
+        if (!$treatment) {
+            return response()->json(['message' => 'Treatment not found'], 404);
+        }
+
         return new TreatmentResource($treatment->load(['patient', 'doctor', 'treatmentType', 'prescription']));
     }
 
-    public function update(Request $request, Treatment $treatment)
+    public function update(Request $request, $treatmentId)
     {
+        $treatment = Treatment::find($treatmentId);
+        if (!$treatment) {
+            return response()->json(['message' => 'Treatment not found'], 404);
+        }
+
         $validated = $request->validate([
             'treatment_type_id' => 'sometimes|exists:treatment_types,id',
             'treatment_date' => 'sometimes|date',
@@ -60,8 +70,13 @@ class TreatmentController extends Controller
         return new TreatmentResource($treatment);
     }
 
-    public function destroy(Treatment $treatment)
+    public function destroy($treatmentId)
     {
+        $treatment = Treatment::find($treatmentId);
+        if (!$treatment) {
+            return response()->json(['message' => 'Treatment not found'], 404);
+        }
+
         $treatment->delete();
 
         return response()->json(['message' => 'Treatment deleted successfully']);
@@ -74,8 +89,13 @@ class TreatmentController extends Controller
         return TreatmentResource::collection($treatments);
     }
 
-    public function addPrescription(Request $request, Treatment $treatment)
+    public function addPrescription(Request $request, $treatmentId)
     {
+        $treatment = Treatment::find($treatmentId);
+        if (!$treatment) {
+            return response()->json(['message' => 'Treatment not found'], 404);
+        }
+
         $validated = $request->validate([
             'medication' => 'required|string',
             'dosage' => 'required|string',

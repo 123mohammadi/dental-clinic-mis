@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             SpecificPatientSeeder::class,
             PatientReviewSeeder::class,
             PatientLoyaltySeeder::class,
+            TreatmentSeeder::class,
         ]);
     }
 }

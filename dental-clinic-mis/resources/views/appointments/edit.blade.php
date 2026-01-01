@@ -52,7 +52,8 @@
                 <div>
                     <label class="block text-gray-700 font-bold mb-2">اپواینټمنټ ډول</label>
                     <select name="appointment_type" class="w-full border rounded px-4 py-2" required>
-                        <option value="new_visit" {{ $appointment->appointment_type == 'new_visit' ? 'selected' : '' }}>نوی ویزیت</option>
+                        <option value="initial_examination" {{ $appointment->appointment_type == 'initial_examination' ? 'selected' : '' }}>نوی ویزیت</option>
+                        <option value="treatment" {{ $appointment->appointment_type == 'treatment' ? 'selected' : '' }}>درملنه</option>
                         <option value="follow_up" {{ $appointment->appointment_type == 'follow_up' ? 'selected' : '' }}>فالو اپ</option>
                         <option value="emergency" {{ $appointment->appointment_type == 'emergency' ? 'selected' : '' }}>ایمرجنسي</option>
                     </select>
@@ -75,13 +76,13 @@
                     <select name="status" class="w-full border rounded px-4 py-2" required>
                         <option value="scheduled" {{ $appointment->status == 'scheduled' ? 'selected' : '' }}>Scheduled</option>
                         <option value="completed" {{ $appointment->status == 'completed' ? 'selected' : '' }}>Completed</option>
-                        <option value="cancelled" {{ $appointment->status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                        <option value="canceled" {{ $appointment->status == 'canceled' ? 'selected' : '' }}>Cancelled</option>
                         <option value="no_show" {{ $appointment->status == 'no_show' ? 'selected' : '' }}>No Show</option>
                     </select>
                 </div>
             </div>
 
-            <div class="mb-6" id="cancel_reason_div" style="display: {{ $appointment->status == 'cancelled' ? 'block' : 'none' }}">
+            <div class="mb-6" id="cancel_reason_div" style="display: {{ $appointment->status == 'canceled' ? 'block' : 'none' }}">
                 <label class="block text-gray-700 font-bold mb-2">د لغوه کولو دلیل</label>
                 <textarea name="cancel_reason" class="w-full border rounded px-4 py-2" rows="3">{{ $appointment->cancel_reason }}</textarea>
             </div>
@@ -106,7 +107,7 @@
 <script>
 document.querySelector('select[name="status"]').addEventListener('change', function() {
     const cancelReasonDiv = document.getElementById('cancel_reason_div');
-    if (this.value === 'cancelled') {
+    if (this.value === 'canceled') {
         cancelReasonDiv.style.display = 'block';
     } else {
         cancelReasonDiv.style.display = 'none';

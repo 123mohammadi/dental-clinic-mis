@@ -41,9 +41,13 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
 
     // Treatments API
     Route::middleware(['role:admin,doctor'])->group(function () {
-        Route::apiResource('treatments', ApiTreatmentController::class)->except(['create', 'edit']);
+        Route::get('treatments', [ApiTreatmentController::class, 'index']);
+        Route::post('treatments', [ApiTreatmentController::class, 'store']);
+        Route::get('treatments/{treatmentId}', [ApiTreatmentController::class, 'show']);
+        Route::put('treatments/{treatmentId}', [ApiTreatmentController::class, 'update']);
+        Route::delete('treatments/{treatmentId}', [ApiTreatmentController::class, 'destroy']);
         Route::get('patients/{patient}/treatments', [ApiTreatmentController::class, 'patientTreatments']);
-        Route::post('treatments/{treatment}/prescription', [ApiTreatmentController::class, 'addPrescription']);
+        Route::post('treatments/{treatmentId}/prescription', [ApiTreatmentController::class, 'addPrescription']);
     });
 
     // Billing API

@@ -13,10 +13,14 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
     protected $fillable = [
-        'name', 'email', 'password', 'role', 'phone', 'profile_photo', 'is_active',
+        'employee_id', 'name', 'email', 'password', 'role', 'phone', 'profile_photo', 'is_active',
         'failed_attempts', 'lockout_until', 'password_changed_at', 'force_password_change',
         'two_factor_enabled', 'two_factor_secret', 'two_factor_confirmed_at',
-        'notification_preferences'
+        'notification_preferences',
+        // Staff fields
+        'father_name', 'id_number', 'date_of_birth', 'address', 'alt_phone', 'specialization',
+        'license_number', 'education_degree', 'experience_years', 'hire_date', 'salary',
+        'salary_type', 'working_hours', 'bank_account', 'staff_status', 'additional_skills'
     ];
 
     protected $hidden = [
@@ -34,6 +38,11 @@ class User extends Authenticatable
         'two_factor_enabled' => 'boolean',
         'two_factor_confirmed_at' => 'datetime',
         'notification_preferences' => 'array',
+        'date_of_birth' => 'date',
+        'hire_date' => 'date',
+        'working_hours' => 'array',
+        'bank_account' => 'array',
+        'additional_skills' => 'array',
     ];
 
     // Relationships
@@ -50,6 +59,11 @@ class User extends Authenticatable
     public function treatments()
     {
         return $this->hasMany(Treatment::class, 'doctor_id');
+    }
+
+    public function doctorAttendances()
+    {
+        return $this->hasManyThrough(DoctorAttendance::class, Doctor::class, 'user_id', 'doctor_id', 'id', 'id');
     }
 
     // Helper Methods
@@ -71,6 +85,26 @@ class User extends Authenticatable
     public function isPharmacist()
     {
         return $this->role === 'pharmacist';
+    }
+
+    public function isNurse()
+    {
+        return $this->role === 'nurse';
+    }
+
+    public function isManager()
+    {
+        return $this->role === 'manager';
+    }
+
+    public function isTechnician()
+    {
+        return $this->role === 'technician';
+    }
+
+    public function isCleaner()
+    {
+        return $this->role === 'cleaner';
     }
 
     public function scopeDoctors($query)

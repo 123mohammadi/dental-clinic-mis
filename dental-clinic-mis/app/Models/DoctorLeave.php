@@ -20,12 +20,17 @@ class DoctorLeave extends Model
         'approved_by',
         'approval_notes',
         'approved_at',
+        'total_days',
+        'request_date',
+        'approval_date',
     ];
 
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
         'approved_at' => 'datetime',
+        'request_date' => 'date',
+        'approval_date' => 'date',
     ];
 
     public function doctor(): BelongsTo
@@ -65,7 +70,7 @@ class DoctorLeave extends Model
             'status' => 'approved',
             'approved_by' => $approvedBy,
             'approval_notes' => $notes,
-            'approved_at' => now(),
+            'approval_date' => now()->toDateString(),
         ]);
 
         // Auto-mark attendance as leave for approved leave dates
@@ -78,7 +83,7 @@ class DoctorLeave extends Model
             'status' => 'rejected',
             'approved_by' => $approvedBy,
             'approval_notes' => $notes,
-            'approved_at' => now(),
+            'approval_date' => now()->toDateString(),
         ]);
     }
 

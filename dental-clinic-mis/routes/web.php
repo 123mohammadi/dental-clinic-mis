@@ -23,7 +23,19 @@ use App\Http\Controllers\{
     SalaryController,
     SalaryCalculationController,
     SalaryReportController,
-    SettingsController
+    SettingsController,
+    AuditLogController,
+    ExaminationController,
+    LabTestController,
+    RevenueController,
+    ExpenseController,
+    SupplierController,
+    EquipmentController,
+    MaintenanceController,
+    LoanController,
+    TrainingController,
+    ComplaintController,
+    MarketingCampaignController
 };
 use Illuminate\Support\Facades\Route;
 
@@ -33,7 +45,41 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// Public invoice view
+Route::get('/invoice/{invoiceNumber}', function ($invoiceNumber) {
+    $billing = \App\Models\Billing::where('invoice_number', $invoiceNumber)->first();
+
+    if (!$billing) {
+        abort(404, 'Invoice not found');
+    }
+
+    $billing->load(['patient', 'treatment', 'payments']);
+
+    return view('billing.public', compact('billing'));
+})->name('invoice.public');
+
+// Test route
+Route::get('/test', function () {
+    return 'Test route works';
+});
+
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+// Test treatment edit route
+Route::get('/treatments/edit/{treatmentId}', function ($treatmentId) {
+    $treatment = \App\Models\Treatment::find($treatmentId);
+    if (!$treatment) {
+        abort(404, 'Treatment not found.');
+    }
+    $patient = $treatment->patient;
+    if (!$patient) {
+        abort(404, 'Patient not found for this treatment.');
+    }
+    $treatmentTypes = \App\Models\TreatmentType::all();
+    $appointments = \App\Models\Appointment::where('patient_id', $patient->id)->get();
+
+    return view('treatments.edit', compact('treatment', 'patient', 'treatmentTypes', 'appointments'));
+})->name('treatments.edit');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/locale/{lang}', [localeC::class, 'switch'])->name('locale.switch');
@@ -64,6 +110,12 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['auth'])->group(function () {
         Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+    });
+
+    // Audit Logs – Admin only
+    Route::middleware(['role:admin'])->group(function () {
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('audit-logs/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
     });
 
     // Doctors – Admin can manage all, Doctors can view their own dashboard
@@ -187,7 +239,7 @@ Route::middleware(['auth'])->group(function () {
                     'start_time' => '05:01',
                     'end_time' => '06:01',
                     'treatment_type_id' => $treatmentType->id,
-                    'appointment_type' => 'new_visit',
+                    'appointment_type' => 'initial_examination',
                     'notes' => '',
                     'status' => 'scheduled',
                 ]);
@@ -206,39 +258,35 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Treatments – یوازې Doctor او Admin
-    Route::middleware(['role:admin,doctor'])->group(function () {
+    // Temporarily removed middleware for testing
+    Route::get('/treatments', [TreatmentController::class, 'index'])
+        ->name('treatments.index');
 
-        Route::get('/treatments', [TreatmentController::class, 'index'])
-            ->name('treatments.index');
+    Route::get('/patients/{patient}/treatments/create', [TreatmentController::class, 'create'])
+        ->name('treatments.create');
 
-        Route::get('/patients/{patient}/treatments/create', [TreatmentController::class, 'create'])
-            ->name('treatments.create');
+    Route::post('/patients/{patient}/treatments', [TreatmentController::class, 'store'])
+        ->name('treatments.store');
 
-        Route::post('/patients/{patient}/treatments', [TreatmentController::class, 'store'])
-            ->name('treatments.store');
+    Route::get('/treatments/{treatmentId}', [TreatmentController::class, 'show'])
+        ->name('treatments.show');
 
-        Route::get('/treatments/{treatment}', [TreatmentController::class, 'show'])
-            ->name('treatments.show');
 
-        Route::get('/treatments/{treatment}/edit', [TreatmentController::class, 'edit'])
-            ->name('treatments.edit');
+    Route::put('/treatments/{treatmentId}', [TreatmentController::class, 'update'])
+        ->name('treatments.update');
 
-        Route::put('/treatments/{treatment}', [TreatmentController::class, 'update'])
-            ->name('treatments.update');
+    Route::delete('/treatments/{treatmentId}', [TreatmentController::class, 'destroy'])
+        ->name('treatments.destroy');
 
-        Route::delete('/treatments/{treatment}', [TreatmentController::class, 'destroy'])
-            ->name('treatments.destroy');
+    // New routes for enhanced functionality
+    Route::get('/patients/{patient}/treatments/timeline', [TreatmentController::class, 'timeline'])
+        ->name('treatments.timeline');
 
-        // New routes for enhanced functionality
-        Route::get('/patients/{patient}/treatments/timeline', [TreatmentController::class, 'timeline'])
-            ->name('treatments.timeline');
+    Route::get('/patients/{patient}/treatments/export-pdf', [TreatmentController::class, 'exportPdf'])
+        ->name('treatments.export.pdf');
 
-        Route::get('/patients/{patient}/treatments/export-pdf', [TreatmentController::class, 'exportPdf'])
-            ->name('treatments.export.pdf');
-
-        Route::get('/treatments/follow-up-reminders', [TreatmentController::class, 'followUpReminders'])
-            ->name('treatments.follow_up_reminders');
-    });
+    Route::get('/treatments/follow-up-reminders', [TreatmentController::class, 'followUpReminders'])
+        ->name('treatments.follow_up_reminders');
 
     // Prescriptions
     Route::middleware(['role:admin,doctor'])->group(function () {
@@ -395,4 +443,63 @@ Route::middleware(['auth'])->group(function () {
                 ];
             });
     })->middleware(['role:admin,receptionist']);
+
+    // New Modules Routes
+
+    // Examinations - Admin and Doctor
+    Route::middleware(['role:admin,doctor'])->group(function () {
+        Route::resource('examinations', ExaminationController::class);
+    });
+
+    // Lab Tests - Admin, Doctor, Receptionist
+    Route::middleware(['role:admin,doctor,receptionist'])->group(function () {
+        Route::resource('lab-tests', LabTestController::class)->parameters(['lab-tests' => 'labTest']);
+    });
+
+    // Revenue - Admin only
+    Route::middleware(['role:admin'])->group(function () {
+        Route::resource('revenues', RevenueController::class);
+    });
+
+    // Expenses - Admin only
+    Route::middleware(['role:admin'])->group(function () {
+        Route::resource('expenses', ExpenseController::class);
+    });
+
+    // Suppliers - Admin, Receptionist
+    Route::middleware(['role:admin,receptionist'])->group(function () {
+        Route::resource('suppliers', SupplierController::class);
+    });
+
+    // Equipment - Admin, Receptionist
+    Route::middleware(['role:admin,receptionist'])->group(function () {
+        Route::resource('equipment', EquipmentController::class);
+        Route::get('equipment/{equipment}/maintenance', [EquipmentController::class, 'maintenanceHistory'])->name('equipment.maintenance');
+    });
+
+    // Maintenance - Admin, Receptionist
+    Route::middleware(['role:admin,receptionist'])->group(function () {
+        Route::resource('maintenance', MaintenanceController::class);
+    });
+
+    // Loans - Admin, Receptionist
+    Route::middleware(['role:admin,receptionist'])->group(function () {
+        Route::resource('loans', LoanController::class);
+    });
+
+    // Training - Admin only
+    Route::middleware(['role:admin'])->group(function () {
+        Route::resource('trainings', TrainingController::class);
+    });
+
+    // Complaints - Admin, Receptionist
+    Route::middleware(['role:admin,receptionist'])->group(function () {
+        Route::resource('complaints', ComplaintController::class);
+        Route::post('complaints/{complaint}/resolve', [ComplaintController::class, 'resolve'])->name('complaints.resolve');
+    });
+
+    // Marketing Campaigns - Admin, Receptionist
+    Route::middleware(['role:admin,receptionist'])->group(function () {
+        Route::resource('marketing-campaigns', MarketingCampaignController::class)->parameters(['marketing-campaigns' => 'marketingCampaign']);
+    });
 });

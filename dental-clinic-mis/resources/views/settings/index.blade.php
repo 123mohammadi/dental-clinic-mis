@@ -73,6 +73,24 @@
                         </svg>
                         <span>ادغامونه</span>
                     </button>
+                    <button type="button" class="tab-button px-6 py-5 text-sm font-medium text-gray-600 border-b-3 border-transparent bg-gray-50 hover:bg-white hover:text-gray-900 flex items-center space-x-2 min-w-max transition-all duration-200" data-tab="user-accounts">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
+                        </svg>
+                        <span>کاروونکي حسابونه</span>
+                    </button>
+                    <button type="button" class="tab-button px-6 py-5 text-sm font-medium text-gray-600 border-b-3 border-transparent bg-gray-50 hover:bg-white hover:text-gray-900 flex items-center space-x-2 min-w-max transition-all duration-200" data-tab="receipt-format">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span>د رسید فارمټ</span>
+                    </button>
+                    <button type="button" class="tab-button px-6 py-5 text-sm font-medium text-gray-600 border-b-3 border-transparent bg-gray-50 hover:bg-white hover:text-gray-900 flex items-center space-x-2 min-w-max transition-all duration-200" data-tab="discount-policy">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                        </svg>
+                        <span>د تخفیف پالیسي</span>
+                    </button>
                 </nav>
             </div>
 
@@ -914,6 +932,280 @@
                             <label for="auto_backup_enabled" class="ml-2 block text-sm text-gray-900">
                                 اتوماتیک بیک اپ فعال کړئ
                             </label>
+                        </div>
+                    </div>
+                    @endif
+                </div>
+
+                <!-- User Accounts Settings Tab -->
+                <div id="user-accounts-tab" class="tab-content p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">د کاروونکو حسابونو تنظیمات</h3>
+
+                    @if(Auth::user()->role === 'admin')
+                    <div class="space-y-6">
+                        <!-- Account Security Settings -->
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="text-md font-medium text-gray-900 mb-4">د حساب امنیت تنظیمات</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="default_user_role" class="block text-sm font-medium text-gray-700 mb-2">
+                                        ډیفالټ د کاروونکي رول
+                                    </label>
+                                    <select id="default_user_role" name="default_user_role"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-clinic-500 focus:border-transparent">
+                                        <option value="staff" {{ $defaultUserRole == 'staff' ? 'selected' : '' }}>کارمند</option>
+                                        <option value="receptionist" {{ $defaultUserRole == 'receptionist' ? 'selected' : '' }}>ریسیپشنسټ</option>
+                                        <option value="doctor" {{ $defaultUserRole == 'doctor' ? 'selected' : '' }}>ډاکټر</option>
+                                        <option value="admin" {{ $defaultUserRole == 'admin' ? 'selected' : '' }}>ادمین</option>
+                                    </select>
+                                    @error('default_user_role')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="account_lockout_threshold" class="block text-sm font-medium text-gray-700 mb-2">
+                                        د حساب بندیدو حد (ناکامې هڅې)
+                                    </label>
+                                    <input type="number" id="account_lockout_threshold" name="account_lockout_threshold" value="{{ old('account_lockout_threshold', $accountLockoutThreshold) }}" min="1" max="10"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-clinic-500 focus:border-transparent">
+                                    @error('account_lockout_threshold')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="account_lockout_duration" class="block text-sm font-medium text-gray-700 mb-2">
+                                        د بندیدو موده (دقیقې)
+                                    </label>
+                                    <input type="number" id="account_lockout_duration" name="account_lockout_duration" value="{{ old('account_lockout_duration', $accountLockoutDuration) }}" min="5" max="1440"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-clinic-500 focus:border-transparent">
+                                    @error('account_lockout_duration')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="session_timeout_minutes" class="block text-sm font-medium text-gray-700 mb-2">
+                                        د سیشن پای (دقیقې)
+                                    </label>
+                                    <input type="number" id="session_timeout_minutes" name="session_timeout_minutes" value="{{ old('session_timeout_minutes', $sessionTimeoutMinutes) }}" min="15" max="480"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-clinic-500 focus:border-transparent">
+                                    @error('session_timeout_minutes')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="password_expiry_days" class="block text-sm font-medium text-gray-700 mb-2">
+                                        د پټنوم ختمیدل (ورځې)
+                                    </label>
+                                    <input type="number" id="password_expiry_days" name="password_expiry_days" value="{{ old('password_expiry_days', $passwordExpiryDays) }}" min="30" max="365"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-clinic-500 focus:border-transparent">
+                                    @error('password_expiry_days')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="require_strong_passwords" name="require_strong_passwords" value="1" {{ old('require_strong_passwords', $requireStrongPasswords) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="require_strong_passwords" class="ml-2 block text-sm text-gray-900">
+                                        قوي پټنوم اړین دی
+                                    </label>
+                                </div>
+
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="two_factor_required" name="two_factor_required" value="1" {{ old('two_factor_required', $twoFactorRequired) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="two_factor_required" class="ml-2 block text-sm text-gray-900">
+                                        دوه مرحله ای تصدیق اړین دی
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                </div>
+
+                <!-- Receipt Format Settings Tab -->
+                <div id="receipt-format-tab" class="tab-content p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">د رسید فارمټ تنظیمات</h3>
+
+                    @if(Auth::user()->role === 'admin')
+                    <div class="space-y-6">
+                        <!-- Receipt Header & Footer -->
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="text-md font-medium text-gray-900 mb-4">د رسید سرلیک او فوټر</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="receipt_header_text" class="block text-sm font-medium text-gray-700 mb-2">
+                                        د رسید سرلیک متن
+                                    </label>
+                                    <input type="text" id="receipt_header_text" name="receipt_header_text" value="{{ old('receipt_header_text', $receiptHeaderText) }}" maxlength="255"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-clinic-500 focus:border-transparent">
+                                    @error('receipt_header_text')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="receipt_footer_text" class="block text-sm font-medium text-gray-700 mb-2">
+                                        د رسید فوټر متن
+                                    </label>
+                                    <input type="text" id="receipt_footer_text" name="receipt_footer_text" value="{{ old('receipt_footer_text', $receiptFooterText) }}" maxlength="255"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-500 focus:border-transparent">
+                                    @error('receipt_footer_text')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Receipt Display Options -->
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="text-md font-medium text-gray-900 mb-4">د رسید ښودنه اختیارونه</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="receipt_paper_size" class="block text-sm font-medium text-gray-700 mb-2">
+                                        د کاغذ اندازه
+                                    </label>
+                                    <select id="receipt_paper_size" name="receipt_paper_size"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-clinic-500 focus:border-transparent">
+                                        <option value="a4" {{ $receiptPaperSize == 'a4' ? 'selected' : '' }}>A4</option>
+                                        <option value="a5" {{ $receiptPaperSize == 'a5' ? 'selected' : '' }}>A5</option>
+                                        <option value="letter" {{ $receiptPaperSize == 'letter' ? 'selected' : '' }}>Letter</option>
+                                    </select>
+                                    @error('receipt_paper_size')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="receipt_font_size" class="block text-sm font-medium text-gray-700 mb-2">
+                                        د فونټ اندازه
+                                    </label>
+                                    <select id="receipt_font_size" name="receipt_font_size"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-clinic-500 focus:border-transparent">
+                                        <option value="small" {{ $receiptFontSize == 'small' ? 'selected' : '' }}>کوچنی</option>
+                                        <option value="medium" {{ $receiptFontSize == 'medium' ? 'selected' : '' }}>منځنی</option>
+                                        <option value="large" {{ $receiptFontSize == 'large' ? 'selected' : '' }}>لوی</option>
+                                    </select>
+                                    @error('receipt_font_size')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="receipt_logo_enabled" name="receipt_logo_enabled" value="1" {{ old('receipt_logo_enabled', $receiptLogoEnabled) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="receipt_logo_enabled" class="ml-2 block text-sm text-gray-900">
+                                        لوګو ښودل
+                                    </label>
+                                </div>
+
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="receipt_show_tax_details" name="receipt_show_tax_details" value="1" {{ old('receipt_show_tax_details', $receiptShowTaxDetails) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="receipt_show_tax_details" class="ml-2 block text-sm text-gray-900">
+                                        د مالیې تفصیلات ښودل
+                                    </label>
+                                </div>
+
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="receipt_show_discounts" name="receipt_show_discounts" value="1" {{ old('receipt_show_discounts', $receiptShowDiscounts) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="receipt_show_discounts" class="ml-2 block text-sm text-gray-900">
+                                        تخفیفونه ښودل
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                </div>
+
+                <!-- Discount Policy Settings Tab -->
+                <div id="discount-policy-tab" class="tab-content p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">د تخفیف پالیسي تنظیمات</h3>
+
+                    @if(Auth::user()->role === 'admin')
+                    <div class="space-y-6">
+                        <!-- General Discount Settings -->
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="text-md font-medium text-gray-900 mb-4">عمومی د تخفیف تنظیمات</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="max_discount_percentage" class="block text-sm font-medium text-gray-700 mb-2">
+                                        اعظمي تخفیف (%)
+                                    </label>
+                                    <input type="number" id="max_discount_percentage" name="max_discount_percentage" value="{{ old('max_discount_percentage', $maxDiscountPercentage) }}" min="0" max="100" step="0.1"
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-clinic-500 focus:border-transparent">
+                                    @error('max_discount_percentage')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="discount_enabled" name="discount_enabled" value="1" {{ old('discount_enabled', $discountEnabled) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="discount_enabled" class="ml-2 block text-sm text-gray-900">
+                                        تخفیف فعال کړئ
+                                    </label>
+                                </div>
+
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="discount_requires_approval" name="discount_requires_approval" value="1" {{ old('discount_requires_approval', $discountRequiresApproval) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="discount_requires_approval" class="ml-2 block text-sm text-gray-900">
+                                        تخفیف ته تصویب اړین دی
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Discount Types -->
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="text-md font-medium text-gray-900 mb-4">د تخفیف ډولونه</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="loyalty_discount_enabled" name="loyalty_discount_enabled" value="1" {{ old('loyalty_discount_enabled', $loyaltyDiscountEnabled) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="loyalty_discount_enabled" class="ml-2 block text-sm text-gray-900">
+                                        د وفادارۍ تخفیف فعال کړئ
+                                    </label>
+                                </div>
+
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="seasonal_discount_enabled" name="seasonal_discount_enabled" value="1" {{ old('seasonal_discount_enabled', $seasonalDiscountEnabled) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="seasonal_discount_enabled" class="ml-2 block text-sm text-gray-900">
+                                        د موسمي تخفیف فعال کړئ
+                                    </label>
+                                </div>
+
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="bulk_discount_enabled" name="bulk_discount_enabled" value="1" {{ old('bulk_discount_enabled', $bulkDiscountEnabled) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="bulk_discount_enabled" class="ml-2 block text-sm text-gray-900">
+                                        د bulk تخفیف فعال کړئ
+                                    </label>
+                                </div>
+
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="referral_discount_enabled" name="referral_discount_enabled" value="1" {{ old('referral_discount_enabled', $referralDiscountEnabled) ? 'checked' : '' }}
+                                           class="h-4 w-4 text-clinic-600 focus:ring-clinic-500 border-gray-300 rounded">
+                                    <label for="referral_discount_enabled" class="ml-2 block text-sm text-gray-900">
+                                        د راجع کولو تخفیف فعال کړئ
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     @endif

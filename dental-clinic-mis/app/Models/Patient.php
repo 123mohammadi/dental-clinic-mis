@@ -16,7 +16,10 @@ class Patient extends Model
         'whatsapp_number', 'profile_photo', 'patient_id', 'status', 'qr_code', 'documents',
         // EHR Fields
         'current_medications', 'medical_conditions', 'dental_photos', 'xray_records',
-        'treatment_notes', 'treatment_plan', 'emergency_contact_relationship', 'emergency_contact_address'
+        'treatment_notes', 'treatment_plan', 'emergency_contact_relationship', 'emergency_contact_address',
+        // New fields
+        'file_number', 'father_name', 'nationality', 'id_number', 'province', 'city', 'district',
+        'alt_phone', 'family_medical_history', 'insurance_info'
     ];
 
     protected $casts = [
@@ -27,6 +30,7 @@ class Patient extends Model
         'medical_conditions' => 'array',
         'dental_photos' => 'array',
         'xray_records' => 'array',
+        'insurance_info' => 'array',
     ];
 
     // Relationships

@@ -9,13 +9,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Billing extends Model
 {
     protected $fillable = [
-        'patient_id', 'treatment_id', 'invoice_number', 'invoice_date',
-        'due_date', 'subtotal', 'discount', 'tax', 'total', 'status', 'notes'
+        'patient_id', 'treatment_id', 'references', 'invoice_number', 'invoice_date',
+        'due_date', 'services', 'subtotal', 'discount', 'discount_reason', 'tax', 'total', 'status', 'notes'
     ];
 
     protected $casts = [
         'invoice_date' => 'date',
         'due_date' => 'date',
+        'services' => 'array',
+        'references' => 'array',
     ];
 
     public function patient(): BelongsTo

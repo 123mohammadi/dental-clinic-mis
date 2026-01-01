@@ -17,9 +17,21 @@
             </div>
 
             <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">د پلار نوم</label>
+                <input type="text" name="father_name" value="{{ old('father_name', $patient->father_name) }}" class="w-full border rounded-lg px-4 py-2">
+                @error('father_name') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+            </div>
+
+            <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">د زېږون نېټه</label>
                 <input type="date" name="date_of_birth" value="{{ old('date_of_birth', $patient->date_of_birth ? $patient->date_of_birth->format('Y-m-d') : '') }}" class="w-full border rounded-lg px-4 py-2">
                 @error('date_of_birth') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">تابعیت</label>
+                <input type="text" name="nationality" value="{{ old('nationality', $patient->nationality) }}" placeholder="افغان" class="w-full border rounded-lg px-4 py-2">
+                @error('nationality') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
             </div>
 
             <div>
@@ -32,6 +44,24 @@
                 <label class="block text-sm font-medium text-gray-700 mb-2">فون <span class="text-red-500">*</span></label>
                 <input type="text" name="phone" value="{{ old('phone', $patient->phone) }}" class="w-full border rounded-lg px-4 py-2" required>
                 @error('phone') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">بدیل فون</label>
+                <input type="text" name="alt_phone" value="{{ old('alt_phone', $patient->alt_phone) }}" class="w-full border rounded-lg px-4 py-2">
+                @error('alt_phone') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">د تذکره/پاسپورټ شمېره</label>
+                <input type="text" name="id_number" value="{{ old('id_number', $patient->id_number) }}" class="w-full border rounded-lg px-4 py-2">
+                @error('id_number') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">د فایل شمېره</label>
+                <input type="text" name="file_number" value="{{ old('file_number', $patient->file_number) }}" class="w-full border rounded-lg px-4 py-2">
+                @error('file_number') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
             </div>
 
             <div>
@@ -89,6 +119,26 @@
             @error('address') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
         </div>
 
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">ولایت</label>
+                <input type="text" name="province" value="{{ old('province', $patient->province) }}" class="w-full border rounded-lg px-4 py-2">
+                @error('province') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">ښار</label>
+                <input type="text" name="city" value="{{ old('city', $patient->city) }}" class="w-full border rounded-lg px-4 py-2">
+                @error('city') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">ناحیه</label>
+                <input type="text" name="district" value="{{ old('district', $patient->district) }}" class="w-full border rounded-lg px-4 py-2">
+                @error('district') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+            </div>
+        </div>
+
         <div class="mt-6">
             <label class="block text-sm font-medium text-gray-700 mb-2">د دېنټل تاریخچه</label>
             <textarea name="dental_history" rows="4" class="w-full border rounded-lg px-4 py-2">{{ old('dental_history', $patient->dental_history) }}</textarea>
@@ -105,6 +155,18 @@
             <label class="block text-sm font-medium text-gray-700 mb-2">مزمن ناروغۍ</label>
             <textarea name="chronic_diseases" rows="3" class="w-full border rounded-lg px-4 py-2" placeholder="مثال: diabetes، high blood pressure">{{ old('chronic_diseases', $patient->chronic_diseases) }}</textarea>
             @error('chronic_diseases') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+        </div>
+
+        <div class="mt-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">د کورنۍ طبي تاریخ</label>
+            <textarea name="family_medical_history" rows="4" class="w-full border rounded-lg px-4 py-2">{{ old('family_medical_history', $patient->family_medical_history) }}</textarea>
+            @error('family_medical_history') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+        </div>
+
+        <div class="mt-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">بیمه معلومات</label>
+            <textarea name="insurance_info" rows="4" class="w-full border rounded-lg px-4 py-2">{{ old('insurance_info', $patient->insurance_info) }}</textarea>
+            @error('insurance_info') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
         </div>
 
         <div class="mt-6">

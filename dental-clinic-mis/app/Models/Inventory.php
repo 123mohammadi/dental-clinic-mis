@@ -21,6 +21,7 @@ class Inventory extends Model
         'quantity',
         'reorder_level',
         'unit_price',
+        'sale_price',
         'supplier_name',
         'supplier_contact',
         'supplier_email',
@@ -36,6 +37,7 @@ class Inventory extends Model
         'requires_prescription',
         'storage_conditions',
         'shelf_life_days',
+        'notes',
     ];
 
     protected $casts = [

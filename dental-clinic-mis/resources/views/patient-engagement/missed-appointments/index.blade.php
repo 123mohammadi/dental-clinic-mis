@@ -31,7 +31,7 @@
                 <select name="reason" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="">ټول علتونه</option>
                     <option value="no_show" {{ request('reason') == 'no_show' ? 'selected' : '' }}>نه راتګ</option>
-                    <option value="cancelled" {{ request('reason') == 'cancelled' ? 'selected' : '' }}>لغوه</option>
+                    <option value="canceled" {{ request('reason') == 'canceled' ? 'selected' : '' }}>لغوه</option>
                     <option value="rescheduled" {{ request('reason') == 'rescheduled' ? 'selected' : '' }}>بیا مهالویش</option>
                 </select>
             </div>
@@ -71,11 +71,11 @@
                         <td class="px-6 py-4 whitespace-nowrap">{{ $appointment->appointment_date->format('Y-m-d H:i') }}</td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <span class="px-2 py-1 text-xs rounded-full
-                                @if($appointment->status == 'cancelled') bg-red-100 text-red-800
+                                @if($appointment->status == 'canceled') bg-red-100 text-red-800
                                 @elseif($appointment->status == 'no_show') bg-yellow-100 text-yellow-800
                                 @else bg-gray-100 text-gray-800
                                 @endif">
-                                @if($appointment->status == 'cancelled') لغوه
+                                @if($appointment->status == 'canceled') لغوه
                                 @elseif($appointment->status == 'no_show') نه راتګ
                                 @else نور
                                 @endif

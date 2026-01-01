@@ -56,7 +56,7 @@ class AppointmentController extends Controller
             'appointment_time' => 'sometimes',
             'reason' => 'sometimes|string',
             'notes' => 'nullable|string',
-            'status' => 'sometimes|in:scheduled,completed,cancelled',
+            'status' => 'sometimes|in:scheduled,completed,canceled',
         ]);
 
         $appointment->update($validated);

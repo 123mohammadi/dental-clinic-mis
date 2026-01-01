@@ -131,6 +131,33 @@ class SettingsController extends Controller
         $salaryPaymentDay = Setting::get('salary_payment_day', 30);
         $autoSalaryCalculation = Setting::get('auto_salary_calculation', true);
 
+        // User Accounts & Permissions Settings
+        $defaultUserRole = Setting::get('default_user_role', 'staff');
+        $requireStrongPasswords = Setting::get('require_strong_passwords', true);
+        $accountLockoutThreshold = Setting::get('account_lockout_threshold', 5);
+        $accountLockoutDuration = Setting::get('account_lockout_duration', 30);
+        $sessionTimeoutMinutes = Setting::get('session_timeout_minutes', 60);
+        $passwordExpiryDays = Setting::get('password_expiry_days', 90);
+        $twoFactorRequired = Setting::get('two_factor_required', false);
+
+        // Receipt Format Settings
+        $receiptLogoEnabled = Setting::get('receipt_logo_enabled', true);
+        $receiptHeaderText = Setting::get('receipt_header_text', 'د غاښونو کلینیک رسید');
+        $receiptFooterText = Setting::get('receipt_footer_text', 'مننه چې زموږ کلینیک ته راغلئ');
+        $receiptShowTaxDetails = Setting::get('receipt_show_tax_details', true);
+        $receiptShowDiscounts = Setting::get('receipt_show_discounts', true);
+        $receiptPaperSize = Setting::get('receipt_paper_size', 'a4');
+        $receiptFontSize = Setting::get('receipt_font_size', 'medium');
+
+        // Discount Policy Settings
+        $discountEnabled = Setting::get('discount_enabled', true);
+        $maxDiscountPercentage = Setting::get('max_discount_percentage', 50);
+        $discountRequiresApproval = Setting::get('discount_requires_approval', true);
+        $loyaltyDiscountEnabled = Setting::get('loyalty_discount_enabled', true);
+        $seasonalDiscountEnabled = Setting::get('seasonal_discount_enabled', false);
+        $bulkDiscountEnabled = Setting::get('bulk_discount_enabled', false);
+        $referralDiscountEnabled = Setting::get('referral_discount_enabled', true);
+
         // Leave Policy Settings
         $annualLeaveDays = Setting::get('annual_leave_days', 30);
         $sickLeaveDays = Setting::get('sick_leave_days', 12);
@@ -156,7 +183,10 @@ class SettingsController extends Controller
             'defaultReportPeriod', 'autoBackupEnabled', 'backupFrequency',
             'defaultDoctorBaseSalary', 'salaryCalculationPeriod', 'treatmentCommissionRate', 'productSalesCommission', 'referralCommission',
             'overtimeRate', 'leaveDeductionRate', 'bonusEligibilityThreshold', 'salaryPaymentDay', 'autoSalaryCalculation',
-            'annualLeaveDays', 'sickLeaveDays', 'maternityLeaveDays', 'emergencyLeaveDays', 'leaveCarryForwardLimit', 'leaveNoticePeriod', 'leaveRequiresApproval'
+            'annualLeaveDays', 'sickLeaveDays', 'maternityLeaveDays', 'emergencyLeaveDays', 'leaveCarryForwardLimit', 'leaveNoticePeriod', 'leaveRequiresApproval',
+            'defaultUserRole', 'requireStrongPasswords', 'accountLockoutThreshold', 'accountLockoutDuration', 'sessionTimeoutMinutes', 'passwordExpiryDays', 'twoFactorRequired',
+            'receiptLogoEnabled', 'receiptHeaderText', 'receiptFooterText', 'receiptShowTaxDetails', 'receiptShowDiscounts', 'receiptPaperSize', 'receiptFontSize',
+            'discountEnabled', 'maxDiscountPercentage', 'discountRequiresApproval', 'loyaltyDiscountEnabled', 'seasonalDiscountEnabled', 'bulkDiscountEnabled', 'referralDiscountEnabled'
         ));
     }
 
@@ -237,6 +267,30 @@ class SettingsController extends Controller
                 'leave_carry_forward_limit' => 'nullable|integer|min:0|max:30',
                 'leave_notice_period' => 'nullable|integer|min:0|max:30',
                 'leave_requires_approval' => 'nullable|boolean',
+                // User accounts & permissions settings
+                'default_user_role' => 'nullable|string|in:admin,doctor,receptionist,staff',
+                'require_strong_passwords' => 'nullable|boolean',
+                'account_lockout_threshold' => 'nullable|integer|min:1|max:10',
+                'account_lockout_duration' => 'nullable|integer|min:5|max:1440',
+                'session_timeout_minutes' => 'nullable|integer|min:15|max:480',
+                'password_expiry_days' => 'nullable|integer|min:30|max:365',
+                'two_factor_required' => 'nullable|boolean',
+                // Receipt format settings
+                'receipt_logo_enabled' => 'nullable|boolean',
+                'receipt_header_text' => 'nullable|string|max:255',
+                'receipt_footer_text' => 'nullable|string|max:255',
+                'receipt_show_tax_details' => 'nullable|boolean',
+                'receipt_show_discounts' => 'nullable|boolean',
+                'receipt_paper_size' => 'nullable|string|in:a4,a5,letter',
+                'receipt_font_size' => 'nullable|string|in:small,medium,large',
+                // Discount policy settings
+                'discount_enabled' => 'nullable|boolean',
+                'max_discount_percentage' => 'nullable|numeric|min:0|max:100',
+                'discount_requires_approval' => 'nullable|boolean',
+                'loyalty_discount_enabled' => 'nullable|boolean',
+                'seasonal_discount_enabled' => 'nullable|boolean',
+                'bulk_discount_enabled' => 'nullable|boolean',
+                'referral_discount_enabled' => 'nullable|boolean',
             ]);
         }
 
@@ -339,6 +393,33 @@ class SettingsController extends Controller
             Setting::set('leave_carry_forward_limit', $request->leave_carry_forward_limit);
             Setting::set('leave_notice_period', $request->leave_notice_period);
             Setting::set('leave_requires_approval', $request->leave_requires_approval);
+
+            // User accounts & permissions settings
+            Setting::set('default_user_role', $request->default_user_role);
+            Setting::set('require_strong_passwords', $request->require_strong_passwords);
+            Setting::set('account_lockout_threshold', $request->account_lockout_threshold);
+            Setting::set('account_lockout_duration', $request->account_lockout_duration);
+            Setting::set('session_timeout_minutes', $request->session_timeout_minutes);
+            Setting::set('password_expiry_days', $request->password_expiry_days);
+            Setting::set('two_factor_required', $request->two_factor_required);
+
+            // Receipt format settings
+            Setting::set('receipt_logo_enabled', $request->receipt_logo_enabled);
+            Setting::set('receipt_header_text', $request->receipt_header_text);
+            Setting::set('receipt_footer_text', $request->receipt_footer_text);
+            Setting::set('receipt_show_tax_details', $request->receipt_show_tax_details);
+            Setting::set('receipt_show_discounts', $request->receipt_show_discounts);
+            Setting::set('receipt_paper_size', $request->receipt_paper_size);
+            Setting::set('receipt_font_size', $request->receipt_font_size);
+
+            // Discount policy settings
+            Setting::set('discount_enabled', $request->discount_enabled);
+            Setting::set('max_discount_percentage', $request->max_discount_percentage);
+            Setting::set('discount_requires_approval', $request->discount_requires_approval);
+            Setting::set('loyalty_discount_enabled', $request->loyalty_discount_enabled);
+            Setting::set('seasonal_discount_enabled', $request->seasonal_discount_enabled);
+            Setting::set('bulk_discount_enabled', $request->bulk_discount_enabled);
+            Setting::set('referral_discount_enabled', $request->referral_discount_enabled);
 
             // Handle logo upload
             if ($request->hasFile('clinic_logo')) {

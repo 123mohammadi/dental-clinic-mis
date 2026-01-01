@@ -65,7 +65,7 @@
                     @elseif($currentReport === 'appointments')
                         <option value="scheduled" {{ request('status') == 'scheduled' ? 'selected' : '' }}>مهم</option>
                         <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>بشپړ</option>
-                        <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>لغو شوی</option>
+                        <option value="canceled" {{ request('status') == 'canceled' ? 'selected' : '' }}>لغو شوی</option>
                         <option value="no_show" {{ request('status') == 'no_show' ? 'selected' : '' }}>نه حاضر</option>
                     @elseif($currentReport === 'billing')
                         <option value="paid" {{ request('status') == 'paid' ? 'selected' : '' }}>پرداخت شوی</option>
@@ -98,6 +98,44 @@
         @include('reports.partials.inventory')
     @elseif($currentReport === 'analytics')
         @include('reports.partials.analytics')
+
+    <!-- Financial Reports -->
+    @elseif($currentReport === 'daily_revenue')
+        @include('reports.partials.financial.daily_revenue')
+    @elseif($currentReport === 'monthly_revenue')
+        @include('reports.partials.financial.monthly_revenue')
+    @elseif($currentReport === 'annual_revenue')
+        @include('reports.partials.financial.annual_revenue')
+    @elseif($currentReport === 'expenses')
+        @include('reports.partials.financial.expenses')
+    @elseif($currentReport === 'profit_loss')
+        @include('reports.partials.financial.profit_loss')
+    @elseif($currentReport === 'cash_flow')
+        @include('reports.partials.financial.cash_flow')
+    @elseif($currentReport === 'balance_sheet')
+        @include('reports.partials.financial.balance_sheet')
+
+    <!-- Medical Reports -->
+    @elseif($currentReport === 'patient_count')
+        @include('reports.partials.medical.patient_count')
+    @elseif($currentReport === 'treatment_count')
+        @include('reports.partials.medical.treatment_count')
+    @elseif($currentReport === 'treatment_types')
+        @include('reports.partials.medical.treatment_types')
+    @elseif($currentReport === 'doctor_performance')
+        @include('reports.partials.medical.doctor_performance')
+    @elseif($currentReport === 'patient_visit_rate')
+        @include('reports.partials.medical.patient_visit_rate')
+
+    <!-- Administrative Reports -->
+    @elseif($currentReport === 'employee_attendance')
+        @include('reports.partials.administrative.employee_attendance')
+    @elseif($currentReport === 'equipment_status')
+        @include('reports.partials.administrative.equipment_status')
+    @elseif($currentReport === 'stock_reports')
+        @include('reports.partials.administrative.stock_reports')
+    @elseif($currentReport === 'appointment_reports')
+        @include('reports.partials.administrative.appointment_reports')
     @endif
 
     <!-- Export Buttons -->

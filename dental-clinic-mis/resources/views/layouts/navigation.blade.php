@@ -63,6 +63,22 @@
                         </x-nav-link>
                     @endif
 
+                    <!-- سامان او ساتنه -->
+                    @if(in_array(auth()->user()->role, ['admin', 'receptionist']))
+                        <div x-data="{ open: false }" class="relative">
+                            <button @click="open = !open" class="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-gray-500 hover:text-gray-700 focus:outline-none transition">
+                                <span class="mr-2">🔧</span>{{ __('سامان') }}
+                                <svg class="ml-1 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                </svg>
+                            </button>
+                            <div x-show="open" @click.away="open = false" x-transition class="absolute z-50 mt-2 w-48 bg-white rounded-md shadow-lg">
+                                <a href="{{ route('equipment.index') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">ټول سامان</a>
+                                <a href="{{ route('maintenance.index') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">د ساتنې ریکارډ</a>
+                            </div>
+                        </div>
+                    @endif
+
                     <!-- راپورونه -->
                     @if(in_array(auth()->user()->role, ['admin']))
                         <x-nav-link :href="route('reports.index')" :active="request()->routeIs('reports.*')" icon="📈">
@@ -160,6 +176,15 @@
             @if(auth()->user()->role === 'admin')
                 <x-responsive-nav-link :href="route('inventory.index')" :active="request()->routeIs('inventory.*')" icon="📦">
                     {{ __('انوینټري') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if(in_array(auth()->user()->role, ['admin', 'receptionist']))
+                <x-responsive-nav-link :href="route('equipment.index')" :active="request()->routeIs('equipment.*')" icon="🔧">
+                    {{ __('سامان') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('maintenance.index')" :active="request()->routeIs('maintenance.*')" icon="🔧">
+                    {{ __('د ساتنې ریکارډ') }}
                 </x-responsive-nav-link>
             @endif
 

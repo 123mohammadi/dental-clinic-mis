@@ -84,12 +84,12 @@
                         <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
                             @if($appointment->status === 'completed') bg-green-100 text-green-800
                             @elseif($appointment->status === 'scheduled') bg-yellow-100 text-yellow-800
-                            @elseif($appointment->status === 'cancelled') bg-red-100 text-red-800
+                            @elseif($appointment->status === 'canceled') bg-red-100 text-red-800
                             @else bg-gray-100 text-gray-800
                             @endif">
                             @if($appointment->status === 'completed') بشپړ
                             @elseif($appointment->status === 'scheduled') مهم
-                            @elseif($appointment->status === 'cancelled') لغو شوی
+                            @elseif($appointment->status === 'canceled') لغو شوی
                             @elseif($appointment->status === 'no_show') نه حاضر
                             @else {{ ucfirst($appointment->status) }}
                             @endif

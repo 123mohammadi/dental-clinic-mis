@@ -24,11 +24,29 @@ class UpdateUserRequest extends FormRequest
         $user = $this->route('user');
 
         return [
+            'employee_id' => 'nullable|string|max:50|unique:users,employee_id,' . $user->id,
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
             'phone' => 'nullable|string|max:20',
-            'role' => 'required|in:admin,doctor,receptionist,pharmacist,patient',
+            'alt_phone' => 'nullable|string|max:20',
+            'role' => 'required|in:admin,doctor,nurse,receptionist,manager,technician,cleaner,pharmacist,patient',
             'is_active' => 'boolean',
+            // Staff fields
+            'father_name' => 'nullable|string|max:255',
+            'id_number' => 'nullable|string|max:50',
+            'date_of_birth' => 'nullable|date',
+            'address' => 'nullable|string',
+            'specialization' => 'nullable|string|max:255',
+            'license_number' => 'nullable|string|max:50',
+            'education_degree' => 'nullable|string|max:255',
+            'experience_years' => 'nullable|integer|min:0',
+            'hire_date' => 'nullable|date',
+            'salary' => 'nullable|numeric|min:0',
+            'salary_type' => 'nullable|in:monthly,daily,hourly',
+            'working_hours' => 'nullable|json',
+            'bank_account' => 'nullable|json',
+            'staff_status' => 'nullable|in:active,inactive,leave',
+            'additional_skills' => 'nullable|json',
         ];
     }
 
@@ -38,12 +56,17 @@ class UpdateUserRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'employee_id.unique' => 'Employee ID must be unique.',
             'name.required' => 'Name is required.',
             'email.required' => 'Email is required.',
             'email.email' => 'Please enter a valid email address.',
             'email.unique' => 'This email is already registered.',
             'role.required' => 'Role is required.',
             'role.in' => 'Invalid role selected.',
+            'date_of_birth.date' => 'Please enter a valid date of birth.',
+            'hire_date.date' => 'Please enter a valid hire date.',
+            'salary.numeric' => 'Salary must be a number.',
+            'experience_years.integer' => 'Experience years must be a number.',
         ];
     }
 }

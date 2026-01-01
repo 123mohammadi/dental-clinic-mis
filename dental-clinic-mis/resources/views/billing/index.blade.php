@@ -165,6 +165,10 @@
                    class="flex-1 bg-clinic-600 text-white text-center py-2 px-4 rounded hover:bg-clinic-700 text-sm">
                     ښودل
                 </a>
+                <a href="{{ route('invoice.public', $billing->invoice_number) }}" target="_blank"
+                   class="flex-1 bg-green-600 text-white text-center py-2 px-4 rounded hover:bg-green-700 text-sm">
+                    فرنټ
+                </a>
                 @if(in_array(auth()->user()->role, ['admin', 'receptionist']))
                     <a href="{{ route('billing.pdf', $billing) }}" target="_blank"
                        class="flex-1 bg-blue-600 text-white text-center py-2 px-4 rounded hover:bg-blue-700 text-sm">
@@ -274,6 +278,14 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                     </svg>
                                     ښودل
+                                </a>
+
+                                <a href="{{ route('invoice.public', $billing->invoice_number) }}" target="_blank"
+                                   class="text-green-600 hover:text-green-900 flex items-center gap-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                    </svg>
+                                    فرنټ
                                 </a>
 
                                 @if(in_array(auth()->user()->role, ['admin', 'receptionist']))

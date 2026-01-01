@@ -10,11 +10,11 @@
         <div class="space-y-4">
             <div class="flex justify-between border-b pb-2">
                 <strong>مریض:</strong>
-                <span>{{ $appointment->patient->name }}</span>
+                <span>{{ $appointment->patient ? $appointment->patient->name : 'Unknown Patient' }}</span>
             </div>
             <div class="flex justify-between border-b pb-2">
                 <strong>ډاکټر:</strong>
-                <span>{{ $appointment->doctor->name }}</span>
+                <span>{{ $appointment->doctor ? $appointment->doctor->name : 'Unknown Doctor' }}</span>
             </div>
             <div class="flex justify-between border-b pb-2">
                 <strong>نیټه:</strong>
@@ -22,15 +22,21 @@
             </div>
             <div class="flex justify-between border-b pb-2">
                 <strong>وخت:</strong>
-                <span>{{ $appointment->appointment_time }}</span>
+                <span>{{ $appointment->start_time }} - {{ $appointment->end_time }}</span>
             </div>
             <div class="flex justify-between border-b pb-2">
                 <strong>حالت:</strong>
                 <span class="px-3 py-1 rounded-full text-white text-sm
                     @if($appointment->status == 'scheduled') bg-blue-500
                     @elseif($appointment->status == 'completed') bg-green-500
-                    @else bg-red-500 @endif">
-                    {{ $appointment->status == 'scheduled' ? 'Scheduled' : ($appointment->status == 'completed' ? 'Completed' : 'Cancelled') }}
+                    @elseif($appointment->status == 'canceled') bg-red-500
+                    @else bg-gray-500 @endif">
+                    @if($appointment->status == 'scheduled') Scheduled
+                    @elseif($appointment->status == 'completed') Completed
+                    @elseif($appointment->status == 'canceled') Cancelled
+                    @elseif($appointment->status == 'no_show') No Show
+                    @else {{ ucfirst(str_replace('_', ' ', $appointment->status)) }}
+                    @endif
                 </span>
             </div>
             @if($appointment->notes)

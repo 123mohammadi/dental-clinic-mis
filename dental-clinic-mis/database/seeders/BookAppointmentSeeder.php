@@ -38,7 +38,7 @@ class BookAppointmentSeeder extends Seeder
         // Check for conflicts
         $conflict = Appointment::where('doctor_id', $doctor->id)
             ->where('appointment_date', '2025-12-27')
-            ->where('status', '!=', 'cancelled')
+            ->where('status', '!=', 'canceled')
             ->where(function ($query) {
                 $query->whereBetween('start_time', ['05:01', '06:01'])
                       ->orWhereBetween('end_time', ['05:01', '06:01'])
@@ -62,7 +62,7 @@ class BookAppointmentSeeder extends Seeder
             'start_time' => '05:01',
             'end_time' => '06:01',
             'treatment_type_id' => $treatmentType->id,
-            'appointment_type' => 'new_visit',
+            'appointment_type' => 'initial_examination',
             'notes' => '',
             'status' => 'scheduled',
         ]);

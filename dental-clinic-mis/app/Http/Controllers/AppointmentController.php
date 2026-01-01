@@ -34,18 +34,19 @@ class AppointmentController extends Controller
 
         $events = Appointment::with(['patient', 'doctor'])->get()->map(function ($app) {
             $color = match($app->appointment_type) {
-                'new_visit' => '#10B981', // green
+                'initial_examination' => '#10B981', // green
+                'treatment' => '#8B5CF6', // purple
                 'follow_up' => '#3B82F6', // blue
                 'emergency' => '#EF4444', // red
                 default => '#6B7280' // gray
             };
 
-            if ($app->status === 'cancelled') {
+            if ($app->status === 'canceled') {
                 $color = '#F59E0B'; // yellow
             }
 
             return [
-                'title' => $app->patient->name . ' - ' . $app->doctor->name . ' (' . ucfirst(str_replace('_', ' ', $app->appointment_type)) . ')',
+                'title' => ($app->patient ? $app->patient->name : 'Unknown Patient') . ' - ' . ($app->doctor ? $app->doctor->name : 'Unknown Doctor') . ' (' . ucfirst(str_replace('_', ' ', $app->appointment_type)) . ')',
                 'start' => $app->appointment_date . 'T' . $app->start_time,
                 'end' => $app->appointment_date . 'T' . $app->end_time,
                 'url' => route('appointments.show', $app),
@@ -75,14 +76,14 @@ class AppointmentController extends Controller
             'start_time' => 'required|date_format:H:i',
             'end_time'   => 'required|date_format:H:i|after:start_time',
             'treatment_type_id' => 'nullable|exists:treatment_types,id',
-            'appointment_type' => 'required|in:new_visit,follow_up,emergency',
+            'appointment_type' => 'required|in:initial_examination,treatment,follow_up,emergency',
             'notes'      => 'nullable|string',
         ]);
 
         // Check for time overlap
         $conflict = Appointment::where('doctor_id', $request->doctor_id)
             ->where('appointment_date', $request->date)
-            ->where('status', '!=', 'cancelled')
+            ->where('status', '!=', 'canceled')
             ->where(function ($query) use ($request) {
                 $query->whereBetween('start_time', [$request->start_time, $request->end_time])
                       ->orWhereBetween('end_time', [$request->start_time, $request->end_time])
@@ -140,6 +141,8 @@ class AppointmentController extends Controller
         //     abort(403);
         // }
 
+        $appointment->load(['patient', 'doctor', 'treatmentType']);
+
         return view('appointments.show', compact('appointment'));
     }
 
@@ -176,10 +179,10 @@ class AppointmentController extends Controller
             'start_time' => 'required|date_format:H:i',
             'end_time'   => 'required|date_format:H:i|after:start_time',
             'treatment_type_id' => 'nullable|exists:treatment_types,id',
-            'appointment_type' => 'required|in:new_visit,follow_up,emergency',
+            'appointment_type' => 'required|in:initial_examination,treatment,follow_up,emergency',
             'notes'      => 'nullable|string',
-            'status'     => 'required|in:scheduled,completed,cancelled,no_show',
-            'cancel_reason' => 'nullable|string|required_if:status,cancelled',
+            'status'     => 'required|in:scheduled,completed,canceled,no_show',
+            'cancel_reason' => 'nullable|string|required_if:status,canceled',
         ]);
 
         $oldValues = $appointment->toJson();
@@ -192,7 +195,7 @@ class AppointmentController extends Controller
 
             $conflict = Appointment::where('doctor_id', $request->doctor_id)
                 ->where('appointment_date', $request->date)
-                ->where('status', '!=', 'cancelled')
+                ->where('status', '!=', 'canceled')
                 ->where('id', '!=', $appointment->id)
                 ->where(function ($query) use ($request) {
                     $query->whereBetween('start_time', [$request->start_time, $request->end_time])
@@ -219,7 +222,7 @@ class AppointmentController extends Controller
             'appointment_type' => $request->appointment_type,
             'notes'            => $request->notes,
             'status'           => $request->status,
-            'cancel_reason'    => $request->status === 'cancelled' ? $request->cancel_reason : null,
+            'cancel_reason'    => $request->status === 'canceled' ? $request->cancel_reason : null,
         ]);
 
         // Audit log
@@ -249,7 +252,7 @@ class AppointmentController extends Controller
 
         $oldValues = $appointment->toJson();
 
-        $appointment->update(['status' => 'cancelled']);
+        $appointment->update(['status' => 'canceled']);
 
         // Audit log
         AuditLog::create([

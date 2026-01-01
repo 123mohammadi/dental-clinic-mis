@@ -21,11 +21,19 @@ class Appointment extends Model
         'appointment_date',
         'start_time',
         'end_time',
+        'duration',
         'treatment_type_id',
         'appointment_type',
         'notes',
         'status',
         'cancel_reason',
+        'queue_number',
+        'complaint',
+        'scheduled_date',
+        'scheduled_by',
+        'reminder_status',
+        'room_number',
+        'whatsapp_reminder_status',
     ];
 
     protected $casts = [

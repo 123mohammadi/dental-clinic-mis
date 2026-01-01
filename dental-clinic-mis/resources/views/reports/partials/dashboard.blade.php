@@ -74,8 +74,8 @@
             @forelse($recentAppointments ?? [] as $appointment)
                 <div class="flex justify-between items-center border-b pb-2">
                     <div>
-                        <p class="font-medium">{{ $appointment->patient->name }}</p>
-                        <p class="text-sm text-gray-600">{{ $appointment->appointment_date }} - {{ $appointment->doctor->name }}</p>
+                        <p class="font-medium">{{ $appointment->patient ? $appointment->patient->name : 'Unknown Patient' }}</p>
+                        <p class="text-sm text-gray-600">{{ $appointment->appointment_date }} - {{ $appointment->doctor ? $appointment->doctor->name : 'Unknown Doctor' }}</p>
                     </div>
                     <span class="px-2 py-1 text-xs rounded {{ $appointment->status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
                         {{ ucfirst($appointment->status) }}
@@ -93,7 +93,7 @@
             @forelse($recentPayments ?? [] as $payment)
                 <div class="flex justify-between items-center border-b pb-2">
                     <div>
-                        <p class="font-medium">{{ $payment->patient->name }}</p>
+                        <p class="font-medium">{{ $payment->patient ? $payment->patient->name : 'Unknown Patient' }}</p>
                         <p class="text-sm text-gray-600">{{ $payment->invoice_date }}</p>
                     </div>
                     <span class="font-medium text-green-600">{{ number_format($payment->total, 2) }} AFN</span>

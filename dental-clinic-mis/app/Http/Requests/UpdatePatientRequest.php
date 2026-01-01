@@ -22,11 +22,19 @@ class UpdatePatientRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
+            'father_name' => 'nullable|string|max:255',
             'date_of_birth' => 'nullable|date|before:today',
+            'nationality' => 'nullable|string|max:100',
             'email' => ['required', 'email', Rule::unique('patients')->ignore($this->patient->id)],
             'phone' => ['required', 'string', 'max:20', Rule::unique('patients')->ignore($this->patient->id)],
+            'alt_phone' => 'nullable|string|max:20',
+            'id_number' => 'nullable|string|max:50',
+            'file_number' => 'nullable|string|max:50',
             'emergency_phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:500',
+            'province' => 'nullable|string|max:100',
+            'city' => 'nullable|string|max:100',
+            'district' => 'nullable|string|max:100',
             'gender' => 'nullable|in:male,female,other',
             'blood_type' => 'nullable|in:A+,A-,B+,B-,O+,O-,AB+,AB-',
             'dental_history' => 'nullable|string|max:2000',
@@ -36,6 +44,8 @@ class UpdatePatientRequest extends FormRequest
             'whatsapp_number' => 'nullable|string|max:20|regex:/^[0-9+\-\s()]+$/',
             'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'status' => 'nullable|in:active,inactive',
+            'family_medical_history' => 'nullable|string|max:2000',
+            'insurance_info' => 'nullable|string|max:2000',
         ];
     }
 

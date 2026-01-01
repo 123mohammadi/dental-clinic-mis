@@ -179,7 +179,7 @@ class GenerateScheduledReports extends Command
                 'total' => $appointments->count(),
                 'scheduled' => $appointments->where('status', 'scheduled')->count(),
                 'completed' => $appointments->where('status', 'completed')->count(),
-                'cancelled' => $appointments->where('status', 'cancelled')->count(),
+                'cancelled' => $appointments->where('status', 'canceled')->count(),
                 'no_show' => $appointments->where('status', 'no_show')->count(),
             ],
             'generated_at' => Carbon::now()->format('Y-m-d H:i:s')

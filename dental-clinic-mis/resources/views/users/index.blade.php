@@ -59,10 +59,12 @@
         <table class="min-w-full divide-y divide-gray-200 text-sm">
             <thead class="bg-gray-50">
                 <tr class="text-left text-xs font-semibold text-gray-600">
+                    <th class="px-4 py-3">{{ __('Employee ID') }}</th>
                     <th class="px-4 py-3">{{ __('users.name') }}</th>
                     <th class="px-4 py-3">{{ __('users.email') }}</th>
                     <th class="px-4 py-3">{{ __('users.phone') }}</th>
                     <th class="px-4 py-3">{{ __('users.role') }}</th>
+                    <th class="px-4 py-3">{{ __('Staff Status') }}</th>
                     <th class="px-4 py-3">{{ __('users.status') }}</th>
                     <th class="px-4 py-3">{{ __('users.created_at') }}</th>
                     <th class="px-4 py-3">{{ __('users.actions') }}</th>
@@ -72,12 +74,19 @@
             <tbody class="divide-y">
                 @forelse($users as $user)
                     <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3">{{ $user->employee_id ?? '-' }}</td>
                         <td class="px-4 py-3">{{ $user->name }}</td>
                         <td class="px-4 py-3">{{ $user->email }}</td>
                         <td class="px-4 py-3">{{ $user->phone ?? '-' }}</td>
                         <td class="px-4 py-3">
                             <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800 capitalize">
                                 {{ $user->role }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="px-2 py-1 text-xs rounded-full
+                                {{ $user->staff_status == 'active' ? 'bg-green-100 text-green-800' : ($user->staff_status == 'inactive' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800') }}">
+                                {{ ucfirst($user->staff_status ?? 'active') }}
                             </span>
                         </td>
                         <td class="px-4 py-3">
@@ -111,7 +120,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center py-10 text-gray-500">
+                        <td colspan="9" class="text-center py-10 text-gray-500">
                             {{ __('users.no_users_found') }}
                         </td>
                     </tr>

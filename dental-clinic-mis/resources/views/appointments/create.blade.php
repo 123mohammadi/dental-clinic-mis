@@ -58,7 +58,8 @@
                 <label class="block font-medium mb-2">اپواینټمنټ ډول</label>
                 <select name="appointment_type" class="w-full border rounded-lg px-4 py-2" required>
                     <option value="">ډول انتخاب کړئ</option>
-                    <option value="new_visit" {{ old('appointment_type') == 'new_visit' ? 'selected' : '' }}>نوی ویزیت</option>
+                    <option value="initial_examination" {{ old('appointment_type') == 'initial_examination' ? 'selected' : '' }}>نوی ویزیت</option>
+                    <option value="treatment" {{ old('appointment_type') == 'treatment' ? 'selected' : '' }}>درملنه</option>
                     <option value="follow_up" {{ old('appointment_type') == 'follow_up' ? 'selected' : '' }}>فالو اپ</option>
                     <option value="emergency" {{ old('appointment_type') == 'emergency' ? 'selected' : '' }}>ایمرجنسي</option>
                 </select>

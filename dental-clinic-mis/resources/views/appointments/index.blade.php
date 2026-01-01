@@ -52,16 +52,16 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse($appointments as $app)
                     <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 whitespace-nowrap">{{ $app->patient->name }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">{{ $app->doctor->name }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">{{ $app->appointment_date }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">{{ $app->start_time }} - {{ $app->end_time }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ $app->patient ? $app->patient->name : 'Unknown Patient' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ $app->doctor ? $app->doctor->name : 'Unknown Doctor' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ $app->appointment_date ? $app->appointment_date->format('Y-m-d') : '' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">{{ $app->start_time ? $app->start_time->format('H:i') : '' }} - {{ $app->end_time ? $app->end_time->format('H:i') : '' }}</td>
                         <td class="px-6 py-4 whitespace-nowrap">{{ ucfirst(str_replace('_', ' ', $app->appointment_type)) }}</td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
                                 {{ $app->status == 'scheduled' ? 'bg-blue-100 text-blue-800' :
                                     ($app->status == 'completed' ? 'bg-green-100 text-green-800' :
-                                    ($app->status == 'cancelled' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800')) }}">
+                                    ($app->status == 'canceled' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800')) }}">
                                 {{ ucfirst(str_replace('_', ' ', $app->status)) }}
                             </span>
                         </td>
@@ -90,7 +90,7 @@
                                 </a>
                                 @endif
                                 <button type="button"
-                                        onclick="openDeleteAppointmentModal({{ $app->id }}, '{{ $app->patient->name }}')"
+                                        onclick="openDeleteAppointmentModal({{ $app->id }}, '{{ $app->patient ? $app->patient->name : 'Unknown Patient' }}')"
                                         class="text-red-600 hover:text-red-900 flex items-center">
                                     <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
